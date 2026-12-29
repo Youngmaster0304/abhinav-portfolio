@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowRight, Code2, Cpu, Layers, Terminal } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ArrowDown, ArrowRight, Code2, Cpu, Layers, RotateCcw, Terminal } from 'lucide-react';
 import {
   CAPABILITIES,
   CHAPTERS,
@@ -19,6 +20,7 @@ import {
   StoryWholeSvg,
 } from './components/IsometricArt';
 import { CursorSwarm } from './components/CursorSwarm';
+import { EditorialEntry, TopSpider } from './components/EditorialEntry';
 import { ResumeModal } from './components/ResumeModal';
 
 const CATEGORY_FILTERS = ['All work', 'Agentic AI', 'Full-Stack', 'Systems & ML'] as const;
@@ -27,6 +29,7 @@ type FilterCategory = (typeof CATEGORY_FILTERS)[number];
 const CAPABILITY_ICONS = [Layers, Terminal, Cpu, Code2];
 
 export function App() {
+  const [showIntro, setShowIntro] = useState(true);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeChapter, setActiveChapter] = useState('home');
   const [selectedCategory, setSelectedCategory] = useState<FilterCategory>('All work');
@@ -130,14 +133,31 @@ export function App() {
     setFormStatus('Opening your email client with the drafted message.');
   };
 
+  const handleEnterPortfolio = (jumpTarget?: string) => {
+    setShowIntro(false);
+    if (jumpTarget) {
+      setTimeout(() => {
+        const el = document.querySelector(jumpTarget);
+        el?.scrollIntoView({ behavior: 'smooth' });
+      }, 120);
+    }
+  };
+
   return (
     <>
+      {showIntro && (
+        <EditorialEntry
+          onEnter={handleEnterPortfolio}
+          onOpenResume={() => setResumeOpen(true)}
+        />
+      )}
       <div
         className="reading-progress"
         style={{ transform: `scaleX(${scrollProgress})` }}
         aria-hidden="true"
       />
       <CursorSwarm />
+      <TopSpider />
 
       {/* Desktop Header */}
       <header className="site-header">
@@ -245,7 +265,13 @@ export function App() {
         {/* 2. STORY / APPROACH */}
         <section id="story" className="story-section">
           <div className="story-passages">
-            <article className="story-card">
+            <motion.article
+              className="story-card"
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.5, delay: 0 }}
+            >
               <span className="story-index">01 / THE EXPERIENCE</span>
               <StoryExperienceSvg />
               <h2>Start with the human.</h2>
@@ -253,9 +279,15 @@ export function App() {
                 A clear interface makes a complicated AI workflow feel effortless. I build responsive experiences around
                 the people using them.
               </p>
-            </article>
+            </motion.article>
 
-            <article className="story-card">
+            <motion.article
+              className="story-card"
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+            >
               <span className="story-index">02 / THE SYSTEM</span>
               <StorySystemSvg />
               <h2>Give the idea a backbone.</h2>
@@ -263,9 +295,15 @@ export function App() {
                 Behind every interaction: FastAPI &amp; Node.js contracts, thoughtful data models, and multi-agent
                 orchestration that connect the parts.
               </p>
-            </article>
+            </motion.article>
 
-            <article className="story-card">
+            <motion.article
+              className="story-card"
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+            >
               <span className="story-index">03 / THE WHOLE</span>
               <StoryWholeSvg />
               <h2>
@@ -275,7 +313,7 @@ export function App() {
                 Frontend, backend, and quantitative intelligence, considered as one system. Here’s what that looks like
                 in practice.
               </p>
-            </article>
+            </motion.article>
           </div>
         </section>
 
@@ -786,12 +824,32 @@ export function App() {
           abhinav
         </a>
         <span className="footer-copy">© 2026 Abhinav Jha</span>
-        <a href="#home" className="footer-top">
-          Back to the beginning{' '}
-          <span className="arrow-up">
-            <ArrowRight size={15} />
-          </span>
-        </a>
+        <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
+          <button
+            type="button"
+            onClick={() => setShowIntro(true)}
+            style={{
+              background: 'transparent',
+              border: '1px solid rgba(198, 213, 237, 0.45)',
+              color: '#ffffff',
+              padding: '6px 12px',
+              fontSize: '12px',
+              fontWeight: 600,
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+            }}
+          >
+            <RotateCcw size={13} /> Replay intro
+          </button>
+          <a href="#home" className="footer-top">
+            Back to the beginning{' '}
+            <span className="arrow-up">
+              <ArrowRight size={15} />
+            </span>
+          </a>
+        </div>
       </footer>
 
       <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />

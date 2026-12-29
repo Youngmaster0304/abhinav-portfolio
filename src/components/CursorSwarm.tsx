@@ -1,11 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 
-interface Particle {
+interface SwarmNode {
   x: number;
   y: number;
   vx: number;
   vy: number;
-  life: number;
+  size: number;
   color: string;
 }
 
@@ -24,8 +24,16 @@ export const CursorSwarm: React.FC = () => {
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    const particles: Particle[] = [];
-    const colors = ['#185adb', '#dc3545', '#142e58'];
+    const mouse = { x: -9999, y: -9999, active: false };
+    const palette = ['#185adb', '#dc3545', '#142e58'];
+    const nodes: SwarmNode[] = Array.from({ length: 26 }, (_, i) => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vx: (Math.random() - 0.5) * 0.45,
+      vy: (Math.random() - 0.5) * 0.45,
+      size: i % 3 === 0 ? 2.5 : 1.8,
+      color: palette[i % palette.length],
+    }));
 
     const onResize = () => {
       width = canvas.width = window.innerWidth;
@@ -33,36 +41,90 @@ export const CursorSwarm: React.FC = () => {
     };
 
     const onMouseMove = (e: MouseEvent) => {
-      if (particles.length > 48) particles.shift();
-      particles.push({
-        x: e.clientX,
-        y: e.clientY,
-        vx: (Math.random() - 0.5) * 1.2,
-        vy: (Math.random() - 0.5) * 1.2,
-        life: 1,
-        color: colors[Math.floor(Math.random() * colors.length)],
-      });
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      mouse.active = true;
+    };
+
+    const onMouseLeave = () => {
+      mouse.active = false;
+    };
+
+    const onClick = (e: MouseEvent) => {
+      for (const n of nodes) {
+        const dx = n.x - e.clientX;
+        const dy = n.y - e.clientY;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 180 && dist > 1) {
+          n.vx += (dx / dist) * 2.4;
+          n.vy += (dy / dist) * 2.4;
+        }
+      }
     };
 
     window.addEventListener('resize', onResize);
     window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseleave', onMouseLeave);
+    window.addEventListener('click', onClick);
 
     let rafId = 0;
     const tick = () => {
       ctx.clearRect(0, 0, width, height);
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.life -= 0.025;
-        if (p.life <= 0) {
-          particles.splice(i, 1);
-          continue;
+
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+
+        if (mouse.active) {
+          const dx = mouse.x - n.x;
+          const dy = mouse.y - n.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 200 && dist > 28) {
+            n.vx += (dx / dist) * 0.04;
+            n.vy += (dy / dist) * 0.04;
+          }
+          if (dist < 145) {
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.strokeStyle = n.color;
+            ctx.globalAlpha = (1 - dist / 145) * 0.24;
+            ctx.lineWidth = 0.85;
+            ctx.stroke();
+          }
         }
-        ctx.globalAlpha = p.life * 0.45;
-        ctx.fillStyle = p.color;
-        ctx.fillRect(p.x - 1.5, p.y - 1.5, 3, 3);
+
+        n.x += n.vx;
+        n.y += n.vy;
+        n.vx *= 0.985;
+        n.vy *= 0.985;
+
+        if (Math.abs(n.vx) < 0.15) n.vx += (Math.random() - 0.5) * 0.04;
+        if (Math.abs(n.vy) < 0.15) n.vy += (Math.random() - 0.5) * 0.04;
+
+        if (n.x < 0) n.x = width;
+        if (n.x > width) n.x = 0;
+        if (n.y < 0) n.y = height;
+        if (n.y > height) n.y = 0;
+
+        for (let j = i + 1; j < nodes.length; j++) {
+          const m = nodes[j];
+          const d = Math.hypot(n.x - m.x, n.y - m.y);
+          if (d < 110) {
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(m.x, m.y);
+            ctx.strokeStyle = '#6d95d9';
+            ctx.globalAlpha = (1 - d / 110) * 0.14;
+            ctx.lineWidth = 0.7;
+            ctx.stroke();
+          }
+        }
+
+        ctx.globalAlpha = 0.55;
+        ctx.fillStyle = n.color;
+        ctx.fillRect(n.x - n.size / 2, n.y - n.size / 2, n.size, n.size);
       }
+
       rafId = requestAnimationFrame(tick);
     };
     tick();
@@ -71,6 +133,8 @@ export const CursorSwarm: React.FC = () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseleave', onMouseLeave);
+      window.removeEventListener('click', onClick);
     };
   }, []);
 
