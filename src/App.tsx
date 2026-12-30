@@ -474,10 +474,9 @@ export function App() {
               <div className="portrait-stage">
                 <PortraitBackdropSvg />
                 <img
-                  src="/abhinav-portrait.jpg"
+                  src="/abhinav-cutout.png"
                   alt="Abhinav Jha"
                   className="portrait-img"
-                  style={{ objectPosition: 'center top' }}
                 />
               </div>
               <figcaption className="portrait-caption">

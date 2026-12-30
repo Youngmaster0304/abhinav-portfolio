@@ -863,13 +863,17 @@ summary:hover .arrow-icon {
 }
 
 .portrait-img {
-  position: relative;
+  position: absolute;
   z-index: 2;
-  width: 58%;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-  border: 3px solid var(--ink);
-  background: #ffffff;
+  bottom: 14.8%;
+  left: 46%;
+  transform: translateX(-50%);
+  width: 78%;
+  height: auto;
+  object-fit: contain;
+  border: 0;
+  background: transparent;
+  pointer-events: none;
 }
 
 .portrait-caption {
