@@ -90,11 +90,18 @@ export const EditorialEntry: React.FC<EditorialEntryProps> = ({
 
   return (
     <div className={`dee-overlay ${exiting ? 'is-exiting' : ''}`} role="dialog" aria-label="Portfolio introduction">
-      {/* Atmospheric background */}
+      {/* Atmospheric background with sequenced portrait reveal */}
       <div className="dee-bg-stage">
-        <div className="dee-bg-partition-fade" />
+        <motion.img
+          src="/hero-entry.jpg"
+          alt="Abhinav Jha"
+          className="dee-hero-bg-img"
+          initial={{ opacity: 0, scale: 1.05, x: 24 }}
+          animate={{ opacity: 1, scale: 1, x: 0 }}
+          transition={{ duration: 1.0, delay: 2.0, ease: [0.16, 1, 0.3, 1] }}
+        />
+        <div className="dee-hero-left-scrim" />
         <div className="dee-red-ambient" />
-        <div className="dee-blue-backlight" />
         <div className="dee-black-vignette" />
         <div className="dee-grain" />
       </div>
@@ -145,23 +152,6 @@ export const EditorialEntry: React.FC<EditorialEntryProps> = ({
         </nav>
       </div>
 
-      {/* Right-Side Atmospheric Portrait */}
-      <motion.div
-        className="dee-portrait-layer"
-        initial={{ opacity: 0, scale: 1.04 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 1.1, delay: 1.35, ease: [0.16, 1, 0.3, 1] }}
-      >
-        <div className="dee-portrait-box">
-          <img
-            src="https://avatars.githubusercontent.com/u/206326802?v=4"
-            alt="Abhinav Jha"
-            className="dee-portrait-img-custom"
-          />
-          <div className="dee-portrait-rim" />
-        </div>
-      </motion.div>
-
       {/* Main Editorial Typography & CTA */}
       <div className="dee-hero-content">
         <motion.p
@@ -170,25 +160,39 @@ export const EditorialEntry: React.FC<EditorialEntryProps> = ({
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 1.5 }}
         >
-          AI ENGINEER · QUANT RESEARCHER · FULL-STACK DEVELOPER
+          BUILD &nbsp;•&nbsp; CODE &nbsp;•&nbsp; INNOVATE
         </motion.p>
 
-        <h1 className="dee-stacked-name">
+        <h1 className="dee-stacked-name dee-italic-name">
           <span className="dee-line-mask">
-            <span
+            <motion.span
               data-text="ABHINAV"
               className={`dee-name-line is-tube-${tubeStage1}`}
+              initial={{ y: '110%' }}
+              animate={{ y: '0%' }}
+              transition={{ duration: 0.72, delay: 1.48, ease: [0.16, 1, 0.3, 1] }}
             >
               ABHINAV
-            </span>
+            </motion.span>
           </span>
+          <motion.span
+            className="dee-laser-flare"
+            aria-hidden="true"
+            initial={{ scaleX: 0, opacity: 0 }}
+            animate={{ scaleX: 1, opacity: 1 }}
+            transition={{ duration: 0.65, delay: 1.85, ease: [0.16, 1, 0.3, 1] }}
+            style={{ transformOrigin: 'left center' }}
+          />
           <span className="dee-line-mask dee-line-mask-last">
-            <span
+            <motion.span
               data-text="JHA"
               className={`dee-name-line is-tube-${tubeStage2}`}
+              initial={{ y: '110%' }}
+              animate={{ y: '0%' }}
+              transition={{ duration: 0.72, delay: 1.62, ease: [0.16, 1, 0.3, 1] }}
             >
               JHA
-            </span>
+            </motion.span>
           </span>
         </h1>
 
@@ -196,19 +200,19 @@ export const EditorialEntry: React.FC<EditorialEntryProps> = ({
           className="dee-enter-wrap"
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 2.0 }}
+          transition={{ duration: 0.7, delay: 2.25 }}
         >
           <button
             type="button"
             className="dee-enter-btn"
             onClick={() => triggerExit()}
           >
-            <span className="mee-spatial-beacon" />
-            <span>Enter portfolio</span>
+            <span>Enter website</span>
             <ArrowRight size={15} className="dee-enter-arrow" />
           </button>
 
           <div className="dee-direct-jumps">
+            <span className="dee-jump-divider" />
             <a
               href="#projects"
               className="dee-jump-link"
@@ -219,7 +223,6 @@ export const EditorialEntry: React.FC<EditorialEntryProps> = ({
             >
               Projects <ArrowUpRight size={13} />
             </a>
-            <span className="dee-jump-divider" />
             <button
               type="button"
               className="dee-jump-link"
@@ -229,7 +232,7 @@ export const EditorialEntry: React.FC<EditorialEntryProps> = ({
                 setTimeout(onOpenResume, 420);
               }}
             >
-              Résumé <ArrowUpRight size={13} />
+              Resume
             </button>
           </div>
         </motion.div>
