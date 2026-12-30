@@ -93,7 +93,7 @@ export const EditorialEntry: React.FC<EditorialEntryProps> = ({
       {/* Atmospheric background with sequenced portrait reveal */}
       <div className="dee-bg-stage">
         <motion.img
-          src="/hero-entry.jpg"
+          src="/abhinav-portrait.jpg"
           alt="Abhinav Jha"
           className="dee-hero-bg-img"
           initial={{ opacity: 0, scale: 1.05, x: 24 }}

@@ -474,9 +474,10 @@ export function App() {
               <div className="portrait-stage">
                 <PortraitBackdropSvg />
                 <img
-                  src="https://avatars.githubusercontent.com/u/206326802?v=4"
+                  src="/abhinav-portrait.jpg"
                   alt="Abhinav Jha"
                   className="portrait-img"
+                  style={{ objectPosition: 'center top' }}
                 />
               </div>
               <figcaption className="portrait-caption">
